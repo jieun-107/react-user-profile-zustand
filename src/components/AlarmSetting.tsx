@@ -1,15 +1,13 @@
 import { Bell } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 import useTranslation from "../libs/useTranslation";
-import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "../store/store";
-import { updateNotifications } from "../store/features/setting/settingSlice";
+import { useSettingStore } from "../store/settingStore";
 
 export default function AlarmSetting() {
-  const notifications = useSelector(
-    (state: RootState) => state.setting.notifications
+  const notifications = useSettingStore((state) => state.notifications);
+  const updateNotifications = useSettingStore(
+    (state) => state.updateNotifications,
   );
-  const dispatch = useDispatch();
   const { t } = useTranslation();
   return (
     <>
@@ -23,7 +21,7 @@ export default function AlarmSetting() {
         <div className="space-y-4">
           {(
             Object.keys(
-              notifications
+              notifications,
             ) as (keyof UserPreferences["notifications"])[]
           ).map((key) => (
             <label key={key} className="flex items-center justify-between">
@@ -31,8 +29,8 @@ export default function AlarmSetting() {
                 {key === "email"
                   ? t.notifications.email
                   : key === "push"
-                  ? t.notifications.push
-                  : t.notifications.desktop}
+                    ? t.notifications.push
+                    : t.notifications.desktop}
               </span>
               {/* On: bg-blue-500 */}
               {/* Off: bg-gray-300 dark:bg-gray-600 */}
@@ -41,20 +39,16 @@ export default function AlarmSetting() {
                   "relative inline-flex h-6 w-11 items-center rounded-full transition-colors",
                   notifications[key]
                     ? "bg-blue-500"
-                    : " bg-gray-300 dark:bg-gray-600"
+                    : " bg-gray-300 dark:bg-gray-600",
                 )}
-                onClick={() =>
-                  dispatch(
-                    updateNotifications({ key, value: !notifications[key] })
-                  )
-                }
+                onClick={() => updateNotifications(key, !notifications[key])}
               >
                 {/* On: translate-x-6  */}
                 {/* Off: translate-x-1 */}
                 <span
                   className={twMerge(
                     "inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-1",
-                    notifications[key] ? "translate-x-6 " : " translate-x-1"
+                    notifications[key] ? "translate-x-6 " : " translate-x-1",
                   )}
                 />
               </button>
